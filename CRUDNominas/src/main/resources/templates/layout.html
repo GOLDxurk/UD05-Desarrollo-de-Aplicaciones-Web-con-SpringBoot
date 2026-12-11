@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<!--
+  PLANTILLA BASE (reemplaza a jspf/cabecera.jsp y jspf/pie.jsp).
+  Cada página la usa así:
+    <html th:replace="~{layout :: pagina('Título', ~{::main}, true)}">
+  y le pasa su <main> como contenido. El tercer parámetro indica si se muestra el pie (Volver / Menú).
+-->
+<html lang="es" xmlns:th="http://www.thymeleaf.org" th:fragment="pagina(titulo, contenido, pie)">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="${titulo} + ' - Empresa'">Título - Empresa</title>
+    <link rel="stylesheet" th:href="@{/css/estilos.css}">
+</head>
+<body>
+<div class="contenedor">
+    <h1 th:text="${titulo}">Título</h1>
+
+    <th:block th:replace="${contenido}">Contenido de la página</th:block>
+
+    <div class="acciones" th:if="${pie}">
+        <button type="button" class="sec" onclick="history.back()">&larr; Volver</button>
+        <a class="btn sec" th:href="@{/menu}">Menú principal</a>
+    </div>
+</div>
+</body>
+</html>

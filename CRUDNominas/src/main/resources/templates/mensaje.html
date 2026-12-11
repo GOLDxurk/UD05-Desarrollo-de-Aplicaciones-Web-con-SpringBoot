@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<!--
+  VISTA (MVC): página de información (operación correcta).
+  Se muestra con: GET /empleados/mensaje, tras una redirección de EmpleadoController.crear
+  o EmpleadoController.actualizar. Recibe en el modelo (atributo flash):
+    "mensaje" -> String
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Operación realizada', ~{::main}, true)}">
+<body>
+<main>
+    <div class="msg ok"
+         th:text="${mensaje != null ? mensaje : 'La operación se ha realizado correctamente.'}">Operación correcta</div>
+</main>
+</body>
+</html>

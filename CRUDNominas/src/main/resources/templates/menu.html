@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--
+  VISTA (MVC): menú principal. Se muestra con: GET /menu (WebConfig.addViewControllers).
+  Los enlaces apuntan a las rutas de EmpleadoController (/empleados/...). Las plantillas están en
+  src/main/resources/templates, así que el navegador no puede pedirlas directamente.
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Menú de opciones', ~{::main}, false)}">
+<body>
+<main>
+    <p class="sub">Gestión de empleados y nóminas</p>
+    <ul class="menu">
+        <li><a th:href="@{/empleados}">Mostrar todos los empleados
+            <small>Nombre, DNI, sexo, categoría y años trabajados</small></a></li>
+        <li><a th:href="@{/empleados/consultar-salario}">Mostrar el salario de un empleado
+            <small>Búsqueda por DNI</small></a></li>
+        <li><a th:href="@{/empleados/buscar}">Buscar / modificar empleados
+            <small>Búsqueda por cualquiera de sus datos</small></a></li>
+        <li><a th:href="@{/empleados/nuevo}">Crear nuevo empleado
+            <small>El sueldo se calcula automáticamente</small></a></li>
+        <li><a th:href="@{/swagger-ui.html}">Documentación de la API REST (Swagger)
+            <small>Los mismos datos en JSON: /api/empleados</small></a></li>
+    </ul>
+</main>
+</body>
+</html>

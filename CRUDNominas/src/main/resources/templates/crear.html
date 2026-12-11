@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<!--
+  VISTA (MVC): formulario para dar de alta un nuevo empleado.
+  Se muestra con: GET /empleados/nuevo (EmpleadoController.nuevo), que deja en el modelo:
+    "empleadoForm" -> EmpleadoForm (vacío, o con los datos escritos si hubo errores de validación)
+  Envía por POST a EmpleadoController.crear: /empleados. El sueldo se calcula solo.
+  th:object enlaza el formulario con EmpleadoForm; th:field rellena id, name y value de cada campo;
+  th:errors pinta el mensaje de validación de cada campo (sustituye a <form:errors>).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Nuevo empleado', ~{::main}, true)}">
+<body>
+<main>
+    <form th:action="@{/empleados}" th:object="${empleadoForm}" method="post">
+        <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input type="text" th:field="*{nombre}">
+            <span class="ayuda" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+        </div>
+        <div class="campo">
+            <label for="dni">DNI</label>
+            <input type="text" th:field="*{dni}" maxlength="9" placeholder="12345678A">
+            <span class="ayuda" th:if="${#fields.hasErrors('dni')}" th:errors="*{dni}">Error</span>
+        </div>
+        <div class="campo">
+            <label for="sexo">Sexo</label>
+            <select th:field="*{sexo}">
+                <option value="M">M</option>
+                <option value="F">F</option>
+            </select>
+            <span class="ayuda" th:if="${#fields.hasErrors('sexo')}" th:errors="*{sexo}">Error</span>
+        </div>
+        <div class="campo">
+            <label for="categoria">Categoría (1-10)</label>
+            <input type="number" th:field="*{categoria}" min="1" max="10">
+            <span class="ayuda" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}">Error</span>
+        </div>
+        <div class="campo">
+            <label for="anyos">Años trabajados</label>
+            <input type="number" th:field="*{anyos}" min="0">
+            <span class="ayuda" th:if="${#fields.hasErrors('anyos')}" th:errors="*{anyos}">Error</span>
+        </div>
+        <button type="submit">Crear empleado</button>
+    </form>
+</main>
+</body>
+</html>

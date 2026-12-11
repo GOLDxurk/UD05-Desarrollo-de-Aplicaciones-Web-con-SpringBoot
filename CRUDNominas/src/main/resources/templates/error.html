@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<!--
+  VISTA (MVC): página de error. Se usa de dos formas:
+   1) Desde GestorErrores (@ControllerAdvice): model.addAttribute("mensajeError", "texto") y vista "error"
+      (así se muestran los errores de negocio y de base de datos).
+   2) Desde Spring Boot: ante un 404 o una excepción no controlada, Boot muestra automáticamente
+      la plantilla "error" y le pasa el atributo "status" (sustituye al <error-page> del web.xml).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Se ha producido un error', ~{::main}, true)}">
+<body>
+<main>
+    <div class="msg error"
+         th:text="${mensajeError != null ? mensajeError : (status == 404 ? 'La página que buscas no existe.' : 'Ha ocurrido un error inesperado. Inténtalo de nuevo más tarde.')}">
+        Mensaje de error
+    </div>
+</main>
+</body>
+</html>

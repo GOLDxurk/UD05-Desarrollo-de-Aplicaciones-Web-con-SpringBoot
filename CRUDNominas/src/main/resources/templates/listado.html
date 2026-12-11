@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<!--
+  VISTA (MVC): listado de todos los empleados.
+  Recibe de EmpleadoController.listar, en el modelo:
+    "empleados" -> List<Empleado>
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Listado de empleados', ~{::main}, true)}">
+<body>
+<main>
+    <div class="msg vacio" th:if="${#lists.isEmpty(empleados)}">
+        No hay empleados registrados en la base de datos.
+    </div>
+
+    <th:block th:unless="${#lists.isEmpty(empleados)}">
+        <p class="sub" th:text="${#lists.size(empleados)} + ' empleado(s), ordenados por DNI.'">N empleado(s)</p>
+        <table>
+            <thead>
+            <tr>
+                <th>Nombre</th><th>DNI</th><th>Sexo</th>
+                <th class="num">Categoría</th><th class="num">Años trabajados</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${empleados}">
+                <td th:text="${e.nombre}">Nombre</td>
+                <td th:text="${e.dni}">DNI</td>
+                <td th:text="${e.sexo}">M</td>
+                <td class="num" th:text="${e.categoria}">1</td>
+                <td class="num" th:text="${e.anyos}">0</td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+</main>
+</body>
+</html>

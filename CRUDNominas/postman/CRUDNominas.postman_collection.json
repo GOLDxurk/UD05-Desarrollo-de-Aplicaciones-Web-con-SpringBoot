@@ -1,0 +1,508 @@
+{
+  "info": {
+    "_postman_id": "fb3d8a00-e068-40eb-be8e-f187b2ba41c4",
+    "name": "CRUDNominas API",
+    "description": "Pruebas de la API REST de empleados. Arranca la aplicación y ejecuta las peticiones en orden.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "1. GET listar todos",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Content-Type es JSON', () => pm.response.to.have.header('Content-Type', /application\\/json/));",
+              "pm.test('El cuerpo es un array', () => pm.expect(pm.response.json()).to.be.an('array'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. GET buscar con filtros (sexo=F, categoria=8)",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados?sexo=F&categoria=8",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados"
+          ],
+          "query": [
+            {
+              "key": "sexo",
+              "value": "F"
+            },
+            {
+              "key": "categoria",
+              "value": "8"
+            }
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Todos cumplen el filtro', () => pm.response.json().forEach(e => { pm.expect(e.sexo).to.eql('F'); pm.expect(e.categoria).to.eql(8); }));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. GET empleado por DNI",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados/32000032G",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados",
+            "32000032G"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Tiene los campos esperados', () => pm.expect(pm.response.json()).to.include.keys('nombre','dni','sexo','categoria','anyos'));",
+              "pm.test('El DNI coincide', () => pm.expect(pm.response.json().dni).to.eql('32000032G'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. GET sueldo de un empleado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados/32000032G/sueldo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados",
+            "32000032G",
+            "sueldo"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Sueldo = 110000 + 5000*7', () => pm.expect(pm.response.json().sueldo).to.eql(145000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. POST crear empleado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Linus Torvalds\",\n  \"dni\": \"99999999Z\",\n  \"sexo\": \"M\",\n  \"categoria\": 5,\n  \"anyos\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 201 Created', () => pm.response.to.have.status(201));",
+              "pm.test('Cabecera Location presente', () => pm.expect(pm.response.headers.get('Location')).to.include('/api/empleados/99999999Z'));",
+              "pm.test('Devuelve el empleado creado', () => pm.expect(pm.response.json().dni).to.eql('99999999Z'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. GET sueldo del empleado creado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados/99999999Z/sueldo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados",
+            "99999999Z",
+            "sueldo"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Sueldo = 130000 + 5000*2', () => pm.expect(pm.response.json().sueldo).to.eql(140000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "7. PUT modificar empleado (sube a categoría 6, 3 años)",
+      "request": {
+        "method": "PUT",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados/99999999Z",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados",
+            "99999999Z"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Linus Torvalds\",\n  \"dni\": \"99999999Z\",\n  \"sexo\": \"M\",\n  \"categoria\": 6,\n  \"anyos\": 3\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 200', () => pm.response.to.have.status(200));",
+              "pm.test('Categoría actualizada', () => pm.expect(pm.response.json().categoria).to.eql(6));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "8. GET sueldo recalculado",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados/99999999Z/sueldo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados",
+            "99999999Z",
+            "sueldo"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Sueldo recalculado = 150000 + 5000*3', () => pm.expect(pm.response.json().sueldo).to.eql(165000));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "E1. ERROR 404 - DNI inexistente",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados/00000000X",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados",
+            "00000000X"
+          ]
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 404 Not Found', () => pm.response.to.have.status(404));",
+              "pm.test('Cuerpo problem+json con detail', () => pm.expect(pm.response.json().detail).to.include('No existe'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "E2. ERROR 409 - DNI duplicado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"Linus Torvalds\",\n  \"dni\": \"99999999Z\",\n  \"sexo\": \"M\",\n  \"categoria\": 5,\n  \"anyos\": 2\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 409 Conflict', () => pm.response.to.have.status(409));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "E3. ERROR 400 - datos no válidos",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"nombre\": \"\",\n  \"dni\": \"123\",\n  \"sexo\": \"X\",\n  \"categoria\": 11,\n  \"anyos\": -1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));",
+              "pm.test('Detalla los campos erróneos', () => pm.expect(pm.response.json().errores).to.include.keys('nombre','dni','sexo','categoria','anyos'));"
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "name": "E4. ERROR 400 - JSON mal formado",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/api/empleados",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "api",
+            "empleados"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"nombre\": \"Sin cerrar\"",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test('Status 400 Bad Request', () => pm.response.to.have.status(400));"
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:8080"
+    }
+  ]
+}

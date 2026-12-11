@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<!--
+  VISTA (MVC): formulario de modificación de un empleado.
+  Se muestra con: GET /empleados/{dni}/editar (EmpleadoController.editar), que deja en el modelo:
+    "empleadoForm" -> EmpleadoForm con los datos del empleado (no existe si el DNI no se encuentra)
+    "sueldo"       -> Double (sueldo actual, solo se muestra; no es editable)
+  Envía por POST a EmpleadoController.actualizar: /empleados/actualizar
+  El DNI es la clave, por eso va en solo lectura (readonly sí se envía con el formulario).
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Modificar empleado', ~{::main}, true)}">
+<body>
+<main>
+    <div class="msg error" th:if="${empleadoForm == null}">
+        No se ha encontrado el empleado a modificar.
+    </div>
+
+    <form th:unless="${empleadoForm == null}"
+          th:action="@{/empleados/actualizar}" th:object="${empleadoForm}" method="post">
+        <div class="campo">
+            <label for="dni">DNI</label>
+            <input type="text" th:field="*{dni}" readonly>
+        </div>
+        <div class="campo">
+            <label for="nombre">Nombre</label>
+            <input type="text" th:field="*{nombre}">
+            <span class="ayuda" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}">Error</span>
+        </div>
+        <div class="campo">
+            <label for="sexo">Sexo</label>
+            <select th:field="*{sexo}">
+                <option value="M">M</option>
+                <option value="F">F</option>
+            </select>
+        </div>
+        <div class="campo">
+            <label for="categoria">Categoría (1-10)</label>
+            <input type="number" th:field="*{categoria}" min="1" max="10">
+            <span class="ayuda" th:if="${#fields.hasErrors('categoria')}" th:errors="*{categoria}">Error</span>
+        </div>
+        <div class="campo">
+            <label for="anyos">Años trabajados</label>
+            <input type="number" th:field="*{anyos}" min="0">
+            <span class="ayuda" th:if="${#fields.hasErrors('anyos')}" th:errors="*{anyos}">Error</span>
+        </div>
+        <div class="campo">
+            <label for="sueldo">Sueldo (calculado automáticamente)</label>
+            <input type="text" id="sueldo" readonly
+                   th:value="${sueldo != null ? #numbers.formatDecimal(sueldo, 1, 'POINT', 2, 'COMMA') + ' €' : ''}">
+            <span class="ayuda">Se recalcula al cambiar la categoría o los años.</span>
+        </div>
+        <button type="submit">Guardar cambios</button>
+    </form>
+</main>
+</body>
+</html>

@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<!--
+  VISTA (MVC): resultados de la búsqueda de empleados.
+  Recibe de EmpleadoController.buscar, en el modelo:
+    "empleados" -> List<Empleado> (puede estar vacía)
+  Cada fila enlaza a: /empleados/{dni}/editar
+-->
+<html xmlns:th="http://www.thymeleaf.org"
+      th:replace="~{layout :: pagina('Resultados de la búsqueda', ~{::main}, true)}">
+<body>
+<main>
+    <div class="msg vacio" th:if="${#lists.isEmpty(empleados)}">
+        No se ha encontrado ningún empleado con esos criterios.
+    </div>
+
+    <th:block th:unless="${#lists.isEmpty(empleados)}">
+        <p class="sub" th:text="${#lists.size(empleados)} + ' resultado(s).'">N resultado(s).</p>
+        <table>
+            <thead>
+            <tr>
+                <th>Nombre</th><th>DNI</th><th>Sexo</th>
+                <th class="num">Categoría</th><th class="num">Años</th><th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${empleados}">
+                <td th:text="${e.nombre}">Nombre</td>
+                <td th:text="${e.dni}">DNI</td>
+                <td th:text="${e.sexo}">M</td>
+                <td class="num" th:text="${e.categoria}">1</td>
+                <td class="num" th:text="${e.anyos}">0</td>
+                <td><a th:href="@{/empleados/{dni}/editar(dni=${e.dni})}">Modificar</a></td>
+            </tr>
+            </tbody>
+        </table>
+    </th:block>
+</main>
+</body>
+</html>
